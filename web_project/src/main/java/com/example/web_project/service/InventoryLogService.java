@@ -21,9 +21,9 @@ public class InventoryLogService {
     @Autowired
     private InventoryLogRepository inventoryLogRepository;
     @Autowired
-    private ProductRepository productRepository; // Cần cái này để sửa số lượng kho
+    private ProductRepository productRepository;
 
-    // 1. Lấy lịch sử và sắp xếp mới nhất lên đầu
+    // Lấy lịch sử và sắp xếp mới nhất lên đầu
     public List<InventoryLog> getAllLogs(Integer productId) {
         if (productId == null) {
             return inventoryLogRepository.findAllByOrderByCreatedAtDesc();
@@ -31,7 +31,7 @@ public class InventoryLogService {
         return inventoryLogRepository.findByProduct_ProductIdOrderByCreatedAtDesc(productId);
     }
 
-    // 2. Logic "Nhập hàng" - Chạy đồng thời 2 việc
+    // Logic "Nhập hàng" - Chạy đồng thời 2 việc
     @Transactional
     public void importStock(Integer productId, Integer amount, String reason, User admin) {
         // Cập nhật số lượng trong bảng Products
@@ -49,7 +49,7 @@ public class InventoryLogService {
         inventoryLogRepository.save(log);
     }
 
-    // 3. Tính toán 3 con số cho Dashboard
+    // Tính toán 3 con số cho Dashboard
     public Map<String, Object> getDashboardStats() {
         List<Product> products = productRepository.findAll();
         Map<String, Object> stats = new HashMap<>();

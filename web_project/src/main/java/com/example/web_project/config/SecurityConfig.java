@@ -33,7 +33,15 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/api/auth/**", "/swagger-ui/**", "/v3/api-docs/**", "/api/products/**").permitAll()
+                .requestMatchers(
+                    "/api/auth/**",
+                    "/swagger-ui/**",
+                    "/swagger-ui.html",
+                    "/v3/api-docs/**",
+                    "/hpb-docs",
+                    "/hpb-docs/**",
+                    "/api/products/**"
+                ).permitAll()
                 // Dùng hasAuthority thay vì hasRole nếu Role trong DB không có tiền tố ROLE_
                 .requestMatchers("/api/admin/**").hasAuthority("admin")
                 // 3. Khách hàng đã đăng nhập mới được đặt hàng/xem lịch sử

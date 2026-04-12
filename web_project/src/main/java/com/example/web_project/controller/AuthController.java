@@ -42,7 +42,7 @@ public class AuthController {
         }
     }
 
-    // API Đăng nhập giữ nguyên logic cũ nhưng dùng UserService đã nâng cấp
+    // API Đăng nhập 
     @Operation(summary = "Đăng nhập với email hoặc username")
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> credentials) {
@@ -56,10 +56,8 @@ public class AuthController {
                 return ResponseEntity.status(403).body("Tài khoản của bro đã bị khóa!");
             }
             
-            // Tạo Token khi đăng nhập thành công
             String token = tokenProvider.generateToken(user.getUsername(), user.getRole());
             
-            // Trả về cả User và Token cho Frontend
             Map<String, Object> result = new HashMap<>();
             result.put("user", user);
             result.put("token", token);

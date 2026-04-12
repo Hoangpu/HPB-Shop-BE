@@ -3,6 +3,7 @@ package com.example.web_project.repository;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -35,4 +36,11 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     List<Product> findByNameContainingIgnoreCaseOrBrandContainingIgnoreCase(String name, String brand);
     
     List<Product> findByStockLessThan(Integer stock);
+
+    @Query("SELECT oi.product, SUM(oi.quantity) " +
+           "FROM OrderItem oi " +
+           "WHERE LOWER(COALESCE(oi.order.status, '')) <> 'cancelled' " +
+           "GROUP BY oi.product " +
+           "ORDER BY SUM(oi.quantity) DESC")
+    List<Object[]> findTopSellingProducts(Pageable pageable);
 }

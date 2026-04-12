@@ -15,19 +15,33 @@ import com.example.web_project.repository.CartRepository;
 public class CartService {
     @Autowired private CartRepository cartRepository;
 
+    private void validateStock(Product product, Integer requestedQuantity) {
+        Integer stockValue = product == null ? null : product.getStock();
+        Integer stock = stockValue == null ? 0 : stockValue;
+        if (stock <= 0) {
+            throw new IllegalArgumentException("Sản phẩm đã hết hàng");
+        }
+        if (requestedQuantity > stock) {
+            throw new IllegalArgumentException("Số lượng vượt quá tồn kho. Chỉ còn " + stock + " sản phẩm");
+        }
+    }
+
     public CartItem addToCart(User user, Product product, Integer quantity) {
         if (quantity == null || quantity <= 0) {
             throw new IllegalArgumentException("Số lượng phải lớn hơn 0");
         }
 
         // Kiểm tra xem trong giỏ đã có cây vợt này chưa
-        Optional<CartItem> existingItem = (Optional<CartItem>) cartRepository.findByUser_UserIdAndProduct_ProductId(user.getUserId(), product.getProductId());
+        Optional<CartItem> existingItem = cartRepository.findByUser_UserIdAndProduct_ProductId(user.getUserId(), product.getProductId());
         
         if (existingItem.isPresent()) {
             CartItem item = existingItem.get();
-            item.setQuantity(item.getQuantity() + quantity);
+            int newQuantity = item.getQuantity() + quantity;
+            validateStock(product, newQuantity);
+            item.setQuantity(newQuantity);
             return cartRepository.save(item);
         } else {
+            validateStock(product, quantity);
             CartItem newItem = new CartItem();
             newItem.setUser(user);
             newItem.setProduct(product);
@@ -51,6 +65,8 @@ public class CartService {
 
         CartItem item = cartRepository.findById(cartItemId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm trong giỏ hàng"));
+
+        validateStock(item.getProduct(), quantity);
         item.setQuantity(quantity);
         cartRepository.save(item);
     }

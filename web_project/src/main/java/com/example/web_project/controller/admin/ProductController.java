@@ -21,35 +21,35 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/admin/products")
-@CrossOrigin("*") // Cho phép JavaScript từ Frontend gọi vào mà không bị lỗi CORS
+@CrossOrigin("*") 
 @Tag(name = "Admin - Sản phẩm", description = "Quản lý kho vợt cầu lông")
 public class ProductController {
 
     @Autowired
     private ProductService productService;
 
-    // Lấy toàn bộ sản phẩm: http://localhost:8080/api/products
+    // Lấy toàn bộ sản phẩm
     @Operation(summary = "Lấy danh sách tất cả sản phẩm")
     @GetMapping
     public List<Product> getAllProducts() {
         return productService.getAllProducts();
     }
 
-    // Lấy theo hãng: http://localhost:8080/api/products/brand/Yonex
+    // Lấy theo hãng
     @Operation(summary = "Lọc sản phẩm theo hãng")
     @GetMapping("/brand/{brand}")
     public List<Product> getProductsByBrand(@PathVariable String brand) {
         return productService.getProductsByBrand(brand);
     }
 
-    // Lấy chi tiết 1 sản phẩm: http://localhost:8080/api/products/1
+    // Lấy chi tiết 1 sản phẩm
     @Operation(summary = "Lấy thông tin chi tiết 1 sản phẩm")
     @GetMapping("/{id}")
     public Product getProductById(@PathVariable Integer id) {
         return productService.getProductById(id);
     }
 
-    // Thêm mới sản phẩm (Dành cho Admin): POST http://localhost:8080/api/products
+    // Thêm mới sản phẩm
     @Operation(summary = "Thêm mới sản phẩm")
     @PostMapping
     public Product addProduct(@RequestBody Product product) {
@@ -59,11 +59,10 @@ public class ProductController {
     @Operation(summary = "Cập nhật thông tin sản phẩm")
     @PutMapping("/{id}")
     public Product update(@PathVariable Integer id, @RequestBody Product product) {
-        product.setProductId(id); // Đảm bảo đúng ID cần sửa
+        product.setProductId(id); 
         return productService.saveProduct(product);
     }
 
-    // 4. Xóa vợt khỏi hệ thống
     @Operation(summary = "Xóa sản phẩm")
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Integer id) {

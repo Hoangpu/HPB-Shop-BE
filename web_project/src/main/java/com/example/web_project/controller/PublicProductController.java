@@ -36,16 +36,21 @@ public class PublicProductController {
     @Operation(summary = "Lấy tất cả vợt để hiện lên trang chủ")
     @GetMapping
     public List<Product> getAll() {
-        return productService.getAllProducts(); //
+        return productService.getAllProducts(); 
     }
 
     @Operation(summary = "Lọc vợt theo tab (Yonex, Lining, Victor...)")
     @GetMapping("/brand/{brand}")
     public List<Product> getByBrand(@PathVariable String brand) {
-        return productService.getProductsByBrand(brand); //
+        return productService.getProductsByBrand(brand); 
     }
 
-    // API phục vụ cho trang chi tiết: GET http://localhost:8080/api/products/{id}
+    @Operation(summary = "Lấy danh sách sản phẩm hot (bán chạy)")
+    @GetMapping("/hot")
+    public List<Product> getHotProducts(@RequestParam(defaultValue = "3") int limit) {
+        return productService.getTopHotProducts(limit);
+    }
+
     @Operation(summary = "Lấy chi tiết sản phẩm theo ID")
     @GetMapping("/{id}")
     public ResponseEntity<Product> getProductDetail(@PathVariable Integer id) {

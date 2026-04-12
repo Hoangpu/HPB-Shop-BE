@@ -29,9 +29,9 @@ public class InventoryLogController {
     @Autowired
     private InventoryLogService inventoryLogService;
     @Autowired
-    private ProductService productService; // Để lấy danh sách sản phẩm hiện có
+    private ProductService productService; 
 
-    // API cho 3 thẻ thống kê trên cùng (52 - 2 - 52)
+    // API cho 3 thẻ thống kê trên cùng 
     @Operation(summary = "Lấy số liệu 3 thẻ thống kê Dashboard")
     @GetMapping("/stats")
     public Map<String, Object> getStats() {
@@ -45,14 +45,14 @@ public class InventoryLogController {
         return productService.getAllProducts();
     }
 
-    // API cho "Lịch sử thay đổi kho" ở dưới cùng
+    // "Lịch sử thay đổi kho" ở dưới cùng
     @Operation(summary = "Lấy lịch sử biến động kho")
     @GetMapping("/logs")
     public List<InventoryLog> getInventoryLogs() {
         return inventoryLogService.getAllLogs(null);
     }
 
-    // API xử lý nút "Nhập hàng"
+    // nút "Nhập hàng"
     @Operation(summary = "Thực hiện nhập hàng mới vào kho")
     @PostMapping("/import")
     public ResponseEntity<?> doImport(@RequestBody Map<String, Object> payload) {
@@ -65,7 +65,6 @@ public class InventoryLogController {
         Integer productId = productIdValue.intValue();
         Integer amount = amountValue.intValue();
         String reason = (String) payload.get("reason");
-        // User admin = ... (Lấy từ session hoặc token sau)
         
         inventoryLogService.importStock(productId, amount, reason, null);
         return ResponseEntity.ok("Nhập hàng thành công!");

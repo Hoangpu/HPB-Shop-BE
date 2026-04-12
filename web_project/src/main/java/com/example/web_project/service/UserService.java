@@ -47,7 +47,7 @@ public class UserService {
         return null;
     }
 
-    // 1. Lấy dữ liệu cho 3 thẻ thống kê trên giao diện
+    // Lấy dữ liệu cho 3 thẻ thống kê trên giao diện
     public Map<String, Long> getUserStats() {
         Map<String, Long> stats = new HashMap<>();
         stats.put("total", userRepository.count());
@@ -56,12 +56,12 @@ public class UserService {
         return stats;
     }
 
-    // 2. Tìm kiếm và lọc người dùng
+    // Tìm kiếm và lọc người dùng
     public List<User> getAdminUserList(String keyword, String role) {
         return userRepository.searchUsers(keyword, role);
     }
 
-    // 3. Đổi trạng thái (Khóa/Mở khóa) - Logic cho nút ổ khóa
+    // Đổi trạng thái (Khóa/Mở khóa) - Logic cho nút ổ khóa
     public User toggleUserStatus(Integer id) {
         User user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("Không tìm thấy User"));
         // Nếu đang active thì đổi thành locked và ngược lại

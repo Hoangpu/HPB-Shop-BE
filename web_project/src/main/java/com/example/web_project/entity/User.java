@@ -35,10 +35,9 @@ public class User {
 
     private String phone;
 
-    // Trong sơ đồ là ENUM('admin', 'customer')
     private String role;
 
-    // Trong sơ đồ là ENUM('active', 'banned')
+    // ENUM('active', 'banned')
     private String status;
 
     private String gender;

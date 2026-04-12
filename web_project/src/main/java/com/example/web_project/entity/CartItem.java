@@ -25,7 +25,7 @@ public class CartItem {
 
     @ManyToOne
     @JoinColumn(name = "product_id")
-    private Product product; // Vợt nào?
+    private Product product;
 
-    private Integer quantity; // Mua bao nhiêu cây?
+    private Integer quantity;
 }

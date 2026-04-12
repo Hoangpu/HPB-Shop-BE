@@ -36,7 +36,7 @@ public class CustomerOrderController {
     private OrderRepository orderRepository;
 
     @Autowired 
-    private CartService cartService; // Để lấy dữ liệu cho trang Giỏ hàng
+    private CartService cartService;
 
     @Operation(summary = "Lấy giỏ hàng để hiện lên UI")
     @GetMapping("/cart/{userId}")
@@ -56,14 +56,14 @@ public class CustomerOrderController {
             Order order = orderService.checkoutFromCart(userId, paymentMethod, address, phone);
             return ResponseEntity.ok(order);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Không thể xử lý thanh toán lúc này. Vui lòng thử lại.");
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
     @Operation(summary = "Khách hàng nhấn đặt đơn hàng")
     @PostMapping("/place")
     public Order placeOrder(@RequestBody Order order) {
-        return orderService.placeOrder(order); // Sử dụng hàm đã có logic trừ kho
+        return orderService.placeOrder(order);
     }
 
     @Operation(summary = "Khách xem lịch sử đơn hàng của chính mình")
@@ -88,7 +88,7 @@ public class CustomerOrderController {
             orderService.cancelOrder(orderId);
             return ResponseEntity.ok("Đã hủy đơn hàng thành công và hoàn lại kho.");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Không thể hủy đơn hàng lúc này. Vui lòng thử lại.");
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
@@ -99,7 +99,7 @@ public class CustomerOrderController {
             orderService.reorder(orderId);
             return ResponseEntity.ok("Đã thêm các sản phẩm vào giỏ hàng. Đang chuyển hướng...");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Không thể mua lại lúc này. Vui lòng thử lại.");
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 }

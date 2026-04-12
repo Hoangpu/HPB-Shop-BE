@@ -23,13 +23,11 @@ public class OrderItem {
     @Column(name = "order_item_id")
     private Integer orderItemId;
 
-    // Thuộc về đơn hàng nào
     @ManyToOne
     @JoinColumn(name = "order_id")
     @JsonIgnore
     private Order order;
 
-    // Là sản phẩm nào
     @ManyToOne
     @JoinColumn(name = "product_id")
     private Product product;

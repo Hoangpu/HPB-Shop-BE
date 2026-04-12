@@ -12,11 +12,11 @@ import com.example.web_project.entity.User;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Integer> {
-    // Tìm kiếm người dùng qua email (Dùng cho trang Đăng nhập)
+    
     Optional<User> findByEmail(String email);
-    // Tìm người dùng theo Tên đăng nhập
+    
     Optional<User> findByUsername(String username);
-    // Tìm bằng Email HOẶC Username
+    
     Optional<User> findByEmailOrUsername(String identifier1, String identifier2);    List<User> findByRole(String role);
     // Đếm số lượng theo trạng thái để đổ vào 3 thẻ KPI
     long countByStatus(String status);

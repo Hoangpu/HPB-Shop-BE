@@ -1,9 +1,11 @@
 package com.example.web_project.service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -53,5 +55,26 @@ public class ProductService {
         }
 
         return productRepository.filterProducts(brand, minPrice, maxPrice, sort);
+    }
+
+    public List<Product> getTopHotProducts(int limit) {
+        int safeLimit = Math.max(1, limit);
+        List<Object[]> rows = productRepository.findTopSellingProducts(PageRequest.of(0, safeLimit));
+
+        List<Product> products = new ArrayList<>();
+        for (Object[] row : rows) {
+            if (row != null && row.length > 0 && row[0] instanceof Product product) {
+                products.add(product);
+            }
+        }
+
+        if (!products.isEmpty()) {
+            return products;
+        }
+
+        return productRepository.findAll(Sort.by("createdAt").descending())
+                .stream()
+                .limit(safeLimit)
+                .toList();
     }
 }

@@ -24,16 +24,16 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // Thêm hàm đếm để đổ vào thẻ KPI
     long countByStatus(String status);
 
-    // 1. Lấy 5 đơn hàng mới nhất để hiện ở bảng
+    // Lấy 5 đơn hàng mới nhất để hiện ở bảng
     List<Order> findTop5ByOrderByCreatedAtDesc();
 
-    // 2. Thống kê doanh thu theo ngày trong 7 ngày gần nhất
+    // Thống kê doanh thu theo ngày trong 7 ngày gần nhất
     @Query("SELECT FUNCTION('DATE', o.createdAt), SUM(o.totalPrice) " +
            "FROM Order o WHERE o.createdAt >= :startDate AND o.status = 'completed' " +
            "GROUP BY FUNCTION('DATE', o.createdAt) ORDER BY FUNCTION('DATE', o.createdAt) ASC")
     List<Object[]> getRevenueLast7Days(@Param("startDate") LocalDateTime startDate);
 
-    // 3. Thống kê số lượng bán ra theo thương hiệu (Cho biểu đồ tròn)
+    // Thống kê số lượng bán ra theo thương hiệu (Cho biểu đồ tròn)
     @Query("SELECT p.brand, SUM(oi.quantity) FROM OrderItem oi " +
            "JOIN oi.product p JOIN oi.order o " +
            "WHERE o.status = 'completed' GROUP BY p.brand")

@@ -39,12 +39,11 @@ public class Order {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    // Liên kết xuôi để lấy danh sách các món hàng trong đơn này
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderItem> orderItems;
 
-    private String paymentMethod; // "COD" hoặc "Bank Transfer"
-    private BigDecimal shippingFee; // Phí ship
-    private String shippingAddress; // Địa chỉ nhận hàng
-    private String phone; // SĐT nhận hàng
+    private String paymentMethod;
+    private BigDecimal shippingFee; 
+    private String shippingAddress; 
+    private String phone; 
 }

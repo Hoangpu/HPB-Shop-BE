@@ -30,9 +30,8 @@ public class Product {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    // Các thuộc tính đặc thù cho vợt cầu lông
-    private String weight_u;     // Ví dụ: 3U, 4U
-    private String grip_g;       // Ví dụ: G5
+    private String weight_u;     // 3U, 4U
+    private String grip_g;       // G5
     private String tension;      // Mức căng dây
     private String balance_point; // Điểm cân bằng
     private String sku;     // mã sản phẩm

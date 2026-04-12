@@ -12,6 +12,6 @@ public interface InventoryLogRepository extends JpaRepository<InventoryLog, Inte
     // Lấy nhật ký của một sản phẩm cụ thể
     List<InventoryLog> findByProduct_ProductIdOrderByCreatedAtDesc(Integer productId);
 
-    // Lấy toàn bộ nhật ký (mới nhất trước)
+    // Lấy toàn bộ nhật ký 
     List<InventoryLog> findAllByOrderByCreatedAtDesc();
 }

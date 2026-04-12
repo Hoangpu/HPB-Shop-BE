@@ -28,7 +28,7 @@ public class OrderController {
     @Autowired
     private OrderService orderService;
 
-    // Lấy toàn bộ danh sách đơn hàng (Có thể lọc theo status)
+    // Lấy toàn bộ danh sách đơn hàng
     @Operation(summary = "Lấy danh sách đơn hàng")
     @GetMapping
     public List<Order> getOrders(@RequestParam(required = false) String status) {
@@ -38,7 +38,7 @@ public class OrderController {
         return orderService.getAllOrders();
     }
 
-    // Cập nhật trạng thái (Dùng cho nút "Duyệt" hoặc "Hủy" trên UI)
+    // Cập nhật trạng thái ("Duyệt" hoặc "Hủy")
     @Operation(summary = "Cập nhật trạng thái đơn hàng (Duyệt/Hủy/Giao)")
     @PutMapping("/{id}/status")
     public Order updateStatus(@PathVariable Integer id, @RequestBody Map<String, String> body) {

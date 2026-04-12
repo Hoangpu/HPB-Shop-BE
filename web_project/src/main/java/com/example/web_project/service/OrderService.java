@@ -33,12 +33,34 @@ public class OrderService {
     @Autowired
     private CartService cartService;
 
+    private int safeStock(Product product) {
+        Integer stockValue = product == null ? null : product.getStock();
+        Integer stock = stockValue == null ? 0 : stockValue;
+        return stock;
+    }
+
+    private void ensureInStock(Product product, int quantity) {
+        int stock = safeStock(product);
+        String productName = product != null && product.getName() != null ? product.getName() : "Sản phẩm";
+        if (stock <= 0) {
+            throw new RuntimeException("Sản phẩm " + productName + " đã hết hàng");
+        }
+        if (quantity > stock) {
+            throw new RuntimeException("Sản phẩm " + productName + " chỉ còn " + stock + " sản phẩm");
+        }
+    }
+
     @Transactional
     public Order placeOrder(Order order) {
-        // 1. Lưu thông tin đơn hàng tổng quát
+        // Kiểm tra tồn kho trước khi lưu đơn
+        for (OrderItem item : order.getOrderItems()) {
+            var product = item.getProduct();
+            ensureInStock(product, item.getQuantity());
+        }
+
         Order savedOrder = orderRepository.save(order);
 
-        // 2. Duyệt qua từng món hàng trong đơn để trừ kho
+        //Duyệt qua từng món hàng trong đơn để trừ kho
         for (OrderItem item : order.getOrderItems()) {
             var product = item.getProduct();
             // Cập nhật số lượng tồn kho mới
@@ -49,23 +71,23 @@ public class OrderService {
         return savedOrder;
     }
 
-    // 1. Lấy tất cả đơn hàng (Admin xem)
+    // Lấy tất cả đơn hàng (Admin xem)
     public List<Order> getAllOrders() {
         return orderRepository.findAll();
     }
 
-    // 2. Lọc đơn theo trạng thái
+    // Lọc đơn theo trạng thái
     public List<Order> getOrdersByStatus(String status) {
         return orderRepository.findByStatus(status);
     }
 
-    // 3. Cập nhật trạng thái và xử lý hoàn kho nếu hủy đơn
+    // Cập nhật trạng thái và xử lý hoàn kho nếu hủy đơn
     @Transactional
     public Order updateStatus(Integer id, String newStatus) {
         Order order = orderRepository.findById(id).orElseThrow();
         String oldStatus = order.getStatus();
 
-        // Nếu đơn hàng bị hủy (cancelled) mà trước đó chưa hủy, hoàn lại kho
+        // Nếu đơn hàng bị hủy mà trước đó chưa hủy, hoàn lại kho
         if (newStatus.equalsIgnoreCase("cancelled") && !oldStatus.equalsIgnoreCase("cancelled")) {
             for (OrderItem item : order.getOrderItems()) {
                 Product product = item.getProduct();
@@ -93,30 +115,28 @@ public class OrderService {
 
     @Transactional
     public Order checkoutFromCart(Integer userId, String paymentMethod, String address, String phone) {
-        // 1. Lấy danh sách hàng trong giỏ
+        // Lấy danh sách hàng trong giỏ
         List<CartItem> cartItems = cartRepository.findByUser_UserId(userId);
         if (cartItems.isEmpty()) throw new RuntimeException("Giỏ hàng trống!");
 
-        // 2. Tạo đơn hàng mới
+        // Tạo đơn hàng mới
         Order order = new Order();
         order.setUser(cartItems.get(0).getUser());
         order.setPaymentMethod(paymentMethod);
         order.setShippingAddress(address);
         order.setPhone(phone);
-        order.setShippingFee(new BigDecimal(50000)); // Fix cứng hoặc tính toán theo vùng
+        order.setShippingFee(new BigDecimal(50000));
         order.setStatus("pending");
 
         BigDecimal subtotal = BigDecimal.ZERO;
         List<OrderItem> orderItems = new ArrayList<>();
 
-        // 3. Chuyển từ CartItem sang OrderItem
+        // Chuyển từ CartItem sang OrderItem
         for (CartItem cartItem : cartItems) {
             Product product = cartItem.getProduct();
             
             // Kiểm tra kho trước khi trừ
-            if (product.getStock() < cartItem.getQuantity()) {
-                throw new RuntimeException("Sản phẩm " + product.getName() + " không đủ hàng!");
-            }
+            ensureInStock(product, cartItem.getQuantity());
 
             // Trừ kho
             product.setStock(product.getStock() - cartItem.getQuantity());
@@ -136,14 +156,14 @@ public class OrderService {
         order.setTotalPrice(subtotal.add(order.getShippingFee()));
         order.setOrderItems(orderItems);
 
-        // 4. Lưu đơn hàng và Xóa giỏ hàng sau khi mua xong
+        // Lưu đơn hàng và Xóa giỏ hàng sau khi mua xong
         Order savedOrder = orderRepository.save(order);
         cartRepository.deleteByUser_UserId(userId);
 
         return savedOrder;
     }
 
-    // 5. Lấy lịch sử đơn hàng của khách hàng
+    // Lấy lịch sử đơn hàng của khách hàng
     public List<Order> getMyOrders(Integer userId, String status, String keyword) {
         if (keyword != null && !keyword.isEmpty()) {
             return orderRepository.searchMyOrders(userId, keyword); // Tìm kiếm
@@ -165,25 +185,25 @@ public class OrderService {
             throw new RuntimeException("Chỉ có thể hủy đơn hàng đang chờ xác nhận!");
         }
 
-        // 1. Hoàn lại số lượng vào kho
+        // Hoàn lại số lượng vào kho
         for (OrderItem item : order.getOrderItems()) {
             Product product = item.getProduct();
             product.setStock(product.getStock() + item.getQuantity());
             productRepository.save(product);
         }
 
-        // 2. Cập nhật trạng thái thành 'cancelled'
+        // Cập nhật trạng thái thành 'cancelled'
         order.setStatus("cancelled");
         orderRepository.save(order);
     }
 
     @Transactional
     public void reorder(Integer orderId) {
-        // 1. Tìm lại đơn hàng cũ
+        // Tìm lại đơn hàng cũ
         Order oldOrder = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng cũ"));
 
-        // 2. Duyệt qua từng món trong đơn cũ
+        // Duyệt qua từng món trong đơn cũ
         for (OrderItem item : oldOrder.getOrderItems()) {
             // Bỏ ngược vào giỏ hàng của User đó
             cartService.addToCart(oldOrder.getUser(), item.getProduct(), item.getQuantity());
