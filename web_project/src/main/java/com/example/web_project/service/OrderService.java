@@ -100,7 +100,7 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
-    // 4. Lấy thống kê đơn hàng cho Dashboard
+    // Lấy thống kê đơn hàng cho Dashboard
     public Map<String, Object> getOrderStats() {
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalOrders", orderRepository.count());
@@ -110,7 +110,7 @@ public class OrderService {
                 .map(Order::getTotalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         stats.put("revenue", revenue);
-        return stats;
+        return stats;   
     }
 
     @Transactional
@@ -147,7 +147,7 @@ public class OrderService {
             orderItem.setOrder(order);
             orderItem.setProduct(product);
             orderItem.setQuantity(cartItem.getQuantity());
-            orderItem.setPriceAtPurchase(product.getPrice()); // Lưu giá tại thời điểm mua
+            orderItem.setPriceAtPurchase(product.getPrice()); 
             
             orderItems.add(orderItem);
             subtotal = subtotal.add(product.getPrice().multiply(new BigDecimal(cartItem.getQuantity())));
@@ -174,7 +174,7 @@ public class OrderService {
         return orderRepository.findByUser_UserIdOrderByCreatedAtDesc(userId); // Tab "Tất cả"
     }
 
-    // Logic Hủy đơn hàng
+    // Hủy đơn hàng
     @Transactional
     public void cancelOrder(Integer orderId) {
         Order order = orderRepository.findById(orderId)
@@ -185,6 +185,7 @@ public class OrderService {
             throw new RuntimeException("Chỉ có thể hủy đơn hàng đang chờ xác nhận!");
         }
 
+        
         // Hoàn lại số lượng vào kho
         for (OrderItem item : order.getOrderItems()) {
             Product product = item.getProduct();

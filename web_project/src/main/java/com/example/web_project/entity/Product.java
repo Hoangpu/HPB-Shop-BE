@@ -38,6 +38,8 @@ public class Product {
 
     private Integer stock;
 
+    private Boolean vip;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 }

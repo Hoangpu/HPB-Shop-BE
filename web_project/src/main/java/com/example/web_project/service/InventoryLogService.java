@@ -31,7 +31,7 @@ public class InventoryLogService {
         return inventoryLogRepository.findByProduct_ProductIdOrderByCreatedAtDesc(productId);
     }
 
-    // Logic "Nhập hàng" - Chạy đồng thời 2 việc
+    // Nhập hàng
     @Transactional
     public void importStock(Integer productId, Integer amount, String reason, User admin) {
         // Cập nhật số lượng trong bảng Products

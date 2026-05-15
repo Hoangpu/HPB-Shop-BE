@@ -40,7 +40,7 @@ public class UserService {
     public User login(String identifier, String password) {
         User user = userRepository.findByEmailOrUsername(identifier, identifier).orElse(null);
         
-        // PHẢI DÙNG matches() chứ không được dùng .equals() nhé fen!
+        // PHẢI DÙNG matches() 
         if (user != null && passwordEncoder.matches(password, user.getPassword())) {
             return user;
         }
@@ -52,7 +52,7 @@ public class UserService {
         Map<String, Long> stats = new HashMap<>();
         stats.put("total", userRepository.count());
         stats.put("active", userRepository.countByStatus("active"));
-        stats.put("locked", userRepository.countByStatus("locked")); // Đổi 'banned' thành 'locked' cho khớp UI
+        stats.put("locked", userRepository.countByStatus("locked"));
         return stats;
     }
 
